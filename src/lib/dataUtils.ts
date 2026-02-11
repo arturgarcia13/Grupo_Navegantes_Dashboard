@@ -56,7 +56,7 @@ export interface PriceRangeData {
 }
 
 const diasSemana = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-const mesesOrdem = ['agosto', 'setembro', 'outubro'];
+const mesesOrdem = ['agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
 export function parseCSV(csvText: string): Transaction[] {
   const lines = csvText.trim().split('\n');
@@ -66,14 +66,14 @@ export function parseCSV(csvText: string): Transaction[] {
     const line = lines[i];
     const parts = line.split(',');
     
-    if (parts.length < 8) continue;
+    if (parts.length < 6) continue;
 
     const dataStr = parts[0]?.trim();
     const hora = parts[1]?.trim();
     const valorStr = parts[2]?.trim();
     const tipoVenda = parts[3]?.trim();
-    const mes = (parts[5]?.trim() || '').toLowerCase();
-    const loja = (parts[7]?.trim() || 'Não identificada').toLowerCase();
+    const mes = (parts[4]?.trim()).toLowerCase();
+    const loja = (parts[5]?.trim() || 'Não identificada').toLowerCase();
 
     if (!dataStr || !hora || !valorStr || !tipoVenda) continue;
 
@@ -113,6 +113,8 @@ function getMesFromDate(date: Date): string {
   if (month === 7) return 'agosto';
   if (month === 8) return 'setembro';
   if (month === 9) return 'outubro';
+  if (month === 10) return 'novembro';
+  if (month === 11) return 'dezembro';
   return 'outro';
 }
 
