@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard de Vendas · Pastilaria Vinny Navegantes</title>
+  <meta name="description" content="Dashboard analítico de vendas — Agosto, Setembro e Outubro 2025. Análise de faturamento, transações, métodos de pagamento e lojas." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* ===========================
+       DESIGN SYSTEM — Dark Theme
+       =========================== */
+    :root {
+      --background:       hsl(222, 47%, 6%);
+      --foreground:       hsl(210, 40%, 98%);
+      --card:             hsl(222, 47%, 8%);
+      --card-foreground:  hsl(210, 40%, 98%);
+      --primary:          hsl(217, 91%, 60%);
+      --primary-fg:       hsl(222, 47%, 6%);
+      --secondary:        hsl(217, 33%, 17%);
+      --muted:            hsl(217, 33%, 17%);
+      --muted-fg:         hsl(215, 20%, 65%);
+      --border:           hsl(217, 33%, 17%);
+      --success:          hsl(142, 71%, 45%);
+      --warning:          hsl(38, 92%, 50%);
+      --info:             hsl(199, 89%, 48%);
+      --destructive:      hsl(0, 63%, 31%);
+      --radius:           0.75rem;
+
+      /* Chart palette */
+      --chart-1: hsl(217, 91%, 60%);
+      --chart-2: hsl(142, 71%, 45%);
+      --chart-3: hsl(38,  92%, 50%);
+      --chart-4: hsl(262, 83%, 58%);
+      --chart-5: hsl(0,   84%, 60%);
+      --chart-6: hsl(199, 89%, 48%);
+
+      /* Shadows */
+      --shadow-card:       0 1px 3px 0 hsl(215 20% 65% / .12), 0 1px 2px -1px hsl(215 20% 65% / .12);
+      --shadow-card-hover: 0 10px 15px -3px hsl(215 20% 65% / .12), 0 4px 6px -4px hsl(215 20% 65% / .12);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; border-color: var(--border); }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--background);
+      color: var(--foreground);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* ===========================
+       LAYOUT UTILITIES
+       =========================== */
+    .container { max-width: 1400px; margin-inline: auto; padding-inline: 1rem; }
+    @media (min-width: 640px)  { .container { padding-inline: 1.5rem; } }
+    @media (min-width: 1024px) { .container { padding-inline: 2rem; } }
+
+    .grid-2 { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
+    @media (min-width: 1024px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+
+    .grid-3 { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
+    @media (min-width: 768px)  { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+    .grid-4 { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+    @media (min-width: 640px)  { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .grid-4 { grid-template-columns: repeat(4, 1fr); } }
+
+    .space-y-6 > * + * { margin-top: 1.5rem; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+
+    /* ===========================
+       HEADER
+       =========================== */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      border-bottom: 1px solid var(--border);
+      background: hsl(222, 47%, 8%, .8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    header .inner {
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 1rem;
+      padding-block: 1rem;
+    }
+    header h1 { font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
+    header p  { font-size: 0.875rem; color: var(--muted-fg); margin-top: .2rem; }
+    .tx-count {
+      display: flex; align-items: center; gap: .4rem;
+      font-size: .875rem; color: var(--muted-fg);
+    }
+    .tx-count svg { width: 1rem; height: 1rem; }
+
+    /* ===========================
+       FILTER BAR
+       =========================== */
+    .filter-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 1rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--card);
+      padding: 1rem;
+      box-shadow: var(--shadow-card);
+      animation: fade-in .5s ease-out forwards;
+    }
+    .filter-label {
+      display: flex; align-items: center; gap: .5rem;
+      font-size: .875rem; font-weight: 500; color: var(--muted-fg);
+    }
+    .filter-group {
+      display: flex; align-items: center; gap: .5rem;
+    }
+    .filter-group svg { width: 1rem; height: 1rem; color: var(--muted-fg); }
+    select {
+      appearance: none;
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius) - 2px);
+      color: var(--foreground);
+      font-family: inherit;
+      font-size: .875rem;
+      padding: .4rem .75rem .4rem .6rem;
+      cursor: pointer;
+      outline: none;
+      transition: border-color .15s;
+      min-width: 140px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='hsl(215,20%,65%)' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right .6rem center;
+      padding-right: 1.8rem;
+    }
+    select:focus { border-color: var(--primary); }
+
+    /* ===========================
+       KPI CARDS
+       =========================== */
+    .kpi-card {
+      position: relative; overflow: hidden;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-card);
+      transition: box-shadow .3s, transform .3s;
+      opacity: 0;
+      animation: fade-in .5s ease-out forwards;
+    }
+    .kpi-card:hover {
+      box-shadow: var(--shadow-card-hover);
+      transform: translateY(-2px);
+    }
+    .kpi-card.default { background: var(--card); }
+    .kpi-card.primary {
+      background: linear-gradient(135deg, hsl(217 91% 60% / .1) 0%, hsl(217 91% 60% / .05) 100%);
+      border-color: hsl(217 91% 60% / .2);
+    }
+    .kpi-card.success {
+      background: linear-gradient(135deg, hsl(142 71% 45% / .1) 0%, hsl(142 71% 45% / .05) 100%);
+      border-color: hsl(142 71% 45% / .2);
+    }
+    .kpi-card.warning {
+      background: linear-gradient(135deg, hsl(38 92% 50% / .1) 0%, hsl(38 92% 50% / .05) 100%);
+      border-color: hsl(38 92% 50% / .2);
+    }
+
+    .kpi-inner { display: flex; align-items: flex-start; justify-content: space-between; }
+    .kpi-text { display: flex; flex-direction: column; gap: .5rem; }
+    .kpi-label { font-size: .875rem; font-weight: 500; color: var(--muted-fg); }
+    .kpi-value { font-size: 1.875rem; font-weight: 700; letter-spacing: -.02em; }
+    .kpi-sub   { font-size: .75rem; color: var(--muted-fg); }
+    .kpi-icon  {
+      display: flex; align-items: center; justify-content: center;
+      width: 3rem; height: 3rem; border-radius: calc(var(--radius) - 2px);
+      flex-shrink: 0;
+    }
+    .kpi-icon.default  { background: var(--muted); color: var(--muted-fg); }
+    .kpi-icon.primary  { background: hsl(217 91% 60% / .2); color: var(--primary); }
+    .kpi-icon.success  { background: hsl(142 71% 45% / .2); color: var(--success); }
+    .kpi-icon.warning  { background: hsl(38  92% 50% / .2); color: var(--warning); }
+    .kpi-icon svg { width: 1.5rem; height: 1.5rem; }
+
+    /* ===========================
+       INSIGHTS PANEL
+       =========================== */
+    .insights-panel {
+      border-radius: var(--radius);
+      border: 1px solid hsl(217 91% 60% / .2);
+      background: linear-gradient(135deg, hsl(217 91% 60% / .05) 0%, transparent 100%);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-card);
+      animation: fade-in .5s ease-out forwards;
+    }
+    .insights-header { display: flex; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+    .insights-icon {
+      display: flex; align-items: center; justify-content: center;
+      width: 2rem; height: 2rem;
+      border-radius: calc(var(--radius) - 2px);
+      background: hsl(217 91% 60% / .2);
+    }
+    .insights-icon svg { width: 1rem; height: 1rem; color: var(--primary); }
+    .insights-title { font-size: 1.125rem; font-weight: 600; }
+    .insights-grid  { display: grid; gap: .75rem; grid-template-columns: 1fr; }
+    @media (min-width: 768px)  { .insights-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .insights-grid { grid-template-columns: repeat(3, 1fr); } }
+    .insight-item {
+      border-radius: calc(var(--radius) - 2px);
+      background: hsl(222 47% 8% / .5);
+      border: 1px solid hsl(217 33% 17% / .5);
+      padding: .75rem;
+      font-size: .875rem;
+      animation: slide-in .3s ease-out forwards;
+      opacity: 0;
+    }
+
+    /* ===========================
+       TABS
+       =========================== */
+    .tabs { width: 100%; }
+    .tab-list {
+      display: flex; flex-wrap: wrap; gap: .25rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: .25rem;
+      width: fit-content;
+      margin-bottom: 1.5rem;
+    }
+    .tab-btn {
+      padding: .4rem 1rem;
+      border-radius: calc(var(--radius) - 4px);
+      border: none;
+      background: transparent;
+      color: var(--muted-fg);
+      font-family: inherit;
+      font-size: .875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background .2s, color .2s;
+    }
+    .tab-btn:hover       { background: var(--secondary); color: var(--foreground); }
+    .tab-btn.active      { background: var(--primary); color: var(--primary-fg); }
+    .tab-panel           { display: none; }
+    .tab-panel.active    { display: block; }
+
+    /* ===========================
+       CHART CARDS
+       =========================== */
+    .chart-card {
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--card);
+      box-shadow: var(--shadow-card);
+      padding: 1.5rem;
+      opacity: 0;
+      animation: fade-in .5s ease-out forwards;
+    }
+    .chart-card-header   { margin-bottom: 1rem; }
+    .chart-card-title    { font-size: 1rem; font-weight: 600; }
+    .chart-card-subtitle { font-size: .8125rem; color: var(--muted-fg); margin-top: .15rem; }
+    .chart-wrapper       { position: relative; height: 300px; }
+    .chart-wrapper.sm    { height: 250px; }
+
+    /* ===========================
+       PAYMENT METRICS LIST
+       =========================== */
+    .payment-metric {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: .75rem;
+      border-radius: calc(var(--radius) - 2px);
+      background: hsl(217 33% 17% / .5);
+      animation: fade-in .5s ease-out forwards; opacity: 0;
+    }
+    .payment-metric-name  { font-weight: 500; }
+    .payment-metric-count { font-size: .875rem; color: var(--muted-fg); }
+    .payment-metric-value { font-weight: 600; text-align: right; }
+    .payment-metric-ticket{ font-size: .875rem; color: var(--muted-fg); }
+
+    /* ===========================
+       STORE CARDS
+       =========================== */
+    .store-card {
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--card);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-card);
+      animation: fade-in .5s ease-out forwards; opacity: 0;
+    }
+    .store-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+    .store-card-name   { font-weight: 600; }
+    .store-pct         { font-size: .875rem; color: var(--primary); font-weight: 500; }
+    .store-row         { display: flex; justify-content: space-between; font-size: .875rem; }
+    .store-row-label   { color: var(--muted-fg); }
+    .store-row-value   { font-weight: 500; }
+
+    /* ===========================
+       HEATMAP
+       =========================== */
+    .heatmap-wrap    { width: 100%; overflow-x: auto; }
+    .heatmap         { min-width: 500px; }
+    .heatmap-header  { display: flex; gap: .25rem; margin-bottom: .25rem; }
+    .heatmap-corner  { width: 2.5rem; flex-shrink: 0; }
+    .heatmap-hour    { flex: 1; text-align: center; font-size: .7rem; color: var(--muted-fg); }
+    .heatmap-row     { display: flex; gap: .25rem; margin-bottom: .25rem; }
+    .heatmap-day     { width: 2.5rem; flex-shrink: 0; font-size: .7rem; color: var(--muted-fg); display: flex; align-items: center; }
+    .heatmap-cell    {
+      flex: 1; border-radius: .2rem; min-height: 1.5rem;
+      cursor: default; transition: box-shadow .15s;
+    }
+    .heatmap-cell:hover { box-shadow: 0 0 0 2px hsl(217 91% 60% / .5); }
+    .heatmap-legend  { display: flex; align-items: center; gap: .5rem; margin-top: 1rem; justify-content: flex-end; }
+    .heatmap-legend-label { font-size: .75rem; color: var(--muted-fg); }
+    .heatmap-legend-bar   { display: flex; gap: .25rem; }
+    .heatmap-legend-swatch { width: 1rem; height: 1rem; border-radius: .2rem; }
+
+    /* ===========================
+       TOP PRICES TABLE
+       =========================== */
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      text-align: left; font-size: .875rem; font-weight: 500;
+      color: var(--muted-fg); padding: .5rem .75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    tbody td { padding: .6rem .75rem; font-size: .875rem; border-bottom: 1px solid hsl(217 33% 17% / .5); }
+    tbody tr:last-child td { border-bottom: none; }
+    .progress-bar-wrap { display: flex; align-items: center; gap: .5rem; }
+    .progress-track    { flex: 1; height: .5rem; background: var(--muted); border-radius: 9999px; overflow: hidden; }
+    .progress-fill     { height: 100%; background: var(--primary); border-radius: 9999px; transition: width .5s ease; }
+
+    /* ===========================
+       LOADER / ERROR
+       =========================== */
+    .loader-wrap {
+      display: flex; min-height: 100vh; align-items: center; justify-content: center;
+    }
+    .spinner {
+      width: 3rem; height: 3rem;
+      border: 4px solid var(--primary);
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    .loader-text { margin-top: 1rem; color: var(--muted-fg); }
+    #error-view  { text-align: center; color: var(--destructive); font-size: 1.125rem; }
+
+    /* ===========================
+       FOOTER
+       =========================== */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--card);
+      margin-top: 3rem;
+    }
+    footer p { text-align: center; font-size: .875rem; color: var(--muted-fg); padding: 1.5rem 1rem; }
+
+    /* ===========================
+       NO DATA
+       =========================== */
+    .no-data {
+      display: flex; flex-direction: column; align-items: center;
+      padding: 3rem 1rem; color: var(--muted-fg);
+    }
+    .no-data svg { width: 3rem; height: 3rem; opacity: .5; margin-bottom: 1rem; }
+
+    /* ===========================
+       KEYFRAMES
+       =========================== */
+    @keyframes fade-in {
+      0%   { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slide-in {
+      0%   { opacity: 0; transform: translateX(-10px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOADING STATE -->
+  <div id="loading-view" class="loader-wrap">
+    <div style="text-align:center">
+      <div class="spinner"></div>
+      <p class="loader-text">Carregando dados...</p>
+    </div>
+  </div>
+
+  <!-- ERROR STATE -->
+  <div id="error-view" class="loader-wrap" style="display:none">
+    <p>Erro ao carregar os dados.</p>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app" style="display:none">
+    <!-- HEADER -->
+    <header>
+      <div class="container">
+        <div class="inner">
+          <div>
+            <h1>Dashboard de Vendas</h1>
+            <p>Análise de Agosto, Setembro e Outubro 2025</p>
+          </div>
+          <div class="tx-count">
+            <!-- bar-chart icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/></svg>
+            <span id="header-tx-count">0 transações</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="container" style="padding-top:1.5rem; padding-bottom:1.5rem;">
+      <div class="space-y-6">
+
+        <!-- FILTER BAR -->
+        <div class="filter-bar">
+          <div class="filter-label">
+            <!-- filter icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            Filtros:
+          </div>
+
+          <!-- Month filter -->
+          <div class="filter-group">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+            <select id="filter-mes">
+              <option value="Todos">Todos os meses</option>
+            </select>
+          </div>
+
+          <!-- Payment filter -->
+          <div class="filter-group">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+            <select id="filter-tipo">
+              <option value="Todos">Todos</option>
+            </select>
+          </div>
+
+          <!-- Store filter -->
+          <div class="filter-group">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2v0a2 2 0 0 1-2-2V7"/><path d="M14 7v3a2 2 0 0 1-2 2v0a2 2 0 0 1-2-2V7"/><path d="M6 7v3a2 2 0 0 1-2 2v0a2 2 0 0 1-2-2V7"/></svg>
+            <select id="filter-loja">
+              <option value="Todas">Todas as lojas</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- KPI GRID -->
+        <div class="grid-4">
+          <div class="kpi-card primary" style="animation-delay:0ms">
+            <div class="kpi-inner">
+              <div class="kpi-text">
+                <span class="kpi-label">Faturamento Total</span>
+                <span class="kpi-value" id="kpi-fat">R$ 0,00</span>
+              </div>
+              <div class="kpi-icon primary">
+                <!-- dollar-sign -->
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-card success" style="animation-delay:100ms">
+            <div class="kpi-inner">
+              <div class="kpi-text">
+                <span class="kpi-label">Total de Transações</span>
+                <span class="kpi-value" id="kpi-tx">0</span>
+              </div>
+              <div class="kpi-icon success">
+                <!-- shopping-cart -->
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-card default" style="animation-delay:200ms">
+            <div class="kpi-inner">
+              <div class="kpi-text">
+                <span class="kpi-label">Ticket Médio</span>
+                <span class="kpi-value" id="kpi-ticket">R$ 0,00</span>
+              </div>
+              <div class="kpi-icon default">
+                <!-- trending-up -->
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-card warning" style="animation-delay:300ms">
+            <div class="kpi-inner">
+              <div class="kpi-text">
+                <span class="kpi-label">Horário de Pico</span>
+                <span class="kpi-value" id="kpi-hora">—</span>
+                <span class="kpi-sub" id="kpi-hora-sub">—</span>
+              </div>
+              <div class="kpi-icon warning">
+                <!-- clock -->
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- INSIGHTS PANEL -->
+        <div class="insights-panel">
+          <div class="insights-header">
+            <div class="insights-icon">
+              <!-- lightbulb -->
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+            </div>
+            <h3 class="insights-title">Insights Automáticos</h3>
+          </div>
+          <div class="insights-grid" id="insights-grid">
+            <!-- populated by JS -->
+          </div>
+        </div>
+
+        <!-- TABS -->
+        <div class="tabs">
+          <div class="tab-list">
+            <button class="tab-btn active" data-tab="geral">Visão Geral</button>
+            <button class="tab-btn" data-tab="temporal">Análise Temporal</button>
+            <button class="tab-btn" data-tab="pagamentos">Pagamentos</button>
+            <button class="tab-btn" data-tab="lojas">Lojas</button>
+          </div>
+
+          <!-- TAB: VISÃO GERAL -->
+          <div class="tab-panel active" id="panel-geral">
+            <div class="space-y-6">
+              <div class="grid-2">
+                <div class="chart-card" style="animation-delay:400ms">
+                  <div class="chart-card-header">
+                    <div class="chart-card-title">Faturamento por Hora</div>
+                    <div class="chart-card-subtitle">Distribuição de receita ao longo do dia</div>
+                  </div>
+                  <div class="chart-wrapper"><canvas id="chart-revenue"></canvas></div>
+                </div>
+                <div class="chart-card" style="animation-delay:500ms">
+                  <div class="chart-card-header">
+                    <div class="chart-card-title">Faturamento por Dia da Semana</div>
+                    <div class="chart-card-subtitle">Performance semanal</div>
+                  </div>
+                  <div class="chart-wrapper"><canvas id="chart-weekday-fat"></canvas></div>
+                </div>
+              </div>
+
+              <div class="grid-3">
+                <div class="chart-card" style="animation-delay:600ms">
+                  <div class="chart-card-header">
+                    <div class="chart-card-title">Faturamento por Mês</div>
+                    <div class="chart-card-subtitle">Evolução mensal</div>
+                  </div>
+                  <div class="chart-wrapper"><canvas id="chart-monthly"></canvas></div>
+                </div>
+                <div class="chart-card" style="animation-delay:700ms">
+                  <div class="chart-card-header">
+                    <div class="chart-card-title">Participação por Pagamento</div>
+                    <div class="chart-card-subtitle">Distribuição do faturamento</div>
+                  </div>
+                  <div class="chart-wrapper"><canvas id="chart-donut-geral"></canvas></div>
+                </div>
+                <div class="chart-card" style="animation-delay:800ms">
+                  <div class="chart-card-header">
+                    <div class="chart-card-title">Faturamento por Período</div>
+                    <div class="chart-card-subtitle">Manhã, Tarde e Noite</div>
+                  </div>
+                  <div class="chart-wrapper sm"><canvas id="chart-period"></canvas></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB: ANÁLISE TEMPORAL -->
+          <div class="tab-panel" id="panel-temporal">
+            <div class="space-y-6">
+              <div class="chart-card" style="animation-delay:400ms">
+                <div class="chart-card-header">
+                  <div class="chart-card-title">Mapa de Calor — Vendas</div>
+                  <div class="chart-card-subtitle">Intensidade de faturamento por dia e hora</div>
+                </div>
+                <div class="heatmap-wrap">
+                  <div class="heatmap" id="heatmap-container"></div>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="chart-card" style="animation-delay:500ms">
+                  <div class="chart-card-header">
+                    <div class="chart-card-title">Transações por Dia da Semana</div>
+                    <div class="chart-card-subtitle">Volume de vendas por dia</div>
+                  </div>
+                  <div class="chart-wrapper"><canvas id="chart-weekday-tx"></canvas></div>
+                </div>
+                <div class="chart-card" style="animation-delay:600ms">
+                  <div class="chart-card-header">
+                    <div class="chart-card-title">Distribuição por Faixa de Preço</div>
+                    <div class="chart-card-subtitle">Segmentação de valores</div>
+                  </div>
+                  <div class="chart-wrapper sm"><canvas id="chart-pricedist"></canvas></div>
+                </div>
+              </div>
+
+              <div class="chart-card" style="animation-delay:700ms">
+                <div class="chart-card-header">
+                  <div class="chart-card-title">Top 10 Valores Mais Frequentes</div>
+                  <div class="chart-card-subtitle">Preços que mais aparecem nas vendas</div>
+                </div>
+                <div id="top-prices-table"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB: PAGAMENTOS -->
+          <div class="tab-panel" id="panel-pagamentos">
+            <div class="grid-2">
+              <div class="chart-card" style="animation-delay:400ms">
+                <div class="chart-card-header">
+                  <div class="chart-card-title">Participação por Método</div>
+                  <div class="chart-card-subtitle">Distribuição do faturamento por tipo de pagamento</div>
+                </div>
+                <div class="chart-wrapper"><canvas id="chart-donut-pag"></canvas></div>
+              </div>
+              <div class="chart-card" style="animation-delay:500ms">
+                <div class="chart-card-header">
+                  <div class="chart-card-title">Métricas por Pagamento</div>
+                  <div class="chart-card-subtitle">Detalhamento por tipo</div>
+                </div>
+                <div class="space-y-4" id="payment-metrics-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB: LOJAS -->
+          <div class="tab-panel" id="panel-lojas">
+            <div class="space-y-6" id="lojas-content">
+              <!-- populated by JS -->
+            </div>
+          </div>
+        </div>
+
+      </div><!-- .space-y-6 -->
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="container">
+        <p id="footer-text">Dashboard de Vendas • Dados de Agosto a Outubro 2025</p>
+      </div>
+    </footer>
+  </div><!-- #app -->
+
+<script>
+/* ===================================
+   DATA UTILITIES (ported from dataUtils.ts)
+   =================================== */
+const diasSemana = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const mesesOrdem = ['agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+const validStores = ['pastelaria', 'açaiteria'];
+
+function getMesFromDate(date) {
+  const m = date.getMonth();
+  if (m === 7) return 'agosto';
+  if (m === 8) return 'setembro';
+  if (m === 9) return 'outubro';
+  if (m === 10) return 'novembro';
+  if (m === 11) return 'dezembro';
+  return 'outro';
+}
+
+function parseDateBR(str) {
+  const [d, m, y] = str.split('/');
+  return new Date(+y, +m - 1, +d);
+}
+
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  const txs = [];
+  for (let i = 1; i < lines.length; i++) {
+    const parts = lines[i].split(',');
+    if (parts.length < 6) continue;
+    const dataStr  = parts[0]?.trim();
+    const hora     = parts[1]?.trim();
+    const valorStr = parts[2]?.trim();
+    const tipoVenda= parts[3]?.trim();
+    const mes      = (parts[4]?.trim() || '').toLowerCase();
+    const loja     = (parts[5]?.trim() || 'Não identificada').toLowerCase();
+    if (!dataStr || !hora || !valorStr || !tipoVenda) continue;
+    try {
+      const data = parseDateBR(dataStr);
+      if (isNaN(data.getTime())) continue;
+      const valor   = parseFloat(valorStr.replace(',', '.'));
+      if (isNaN(valor)) continue;
+      const horaNum = parseInt(hora.split(':')[0]);
+      let periodo = 'Noite';
+      if (horaNum >= 6 && horaNum < 12) periodo = 'Manhã';
+      else if (horaNum >= 12 && horaNum < 18) periodo = 'Tarde';
+      txs.push({
+        data, hora, horaNum, valor, tipoVenda,
+        mes: mes || getMesFromDate(data),
+        loja: loja || 'não identificada',
+        diaSemana: data.getDay(),
+        diaSemanaStr: diasSemana[data.getDay()],
+        periodo,
+      });
+    } catch(e) { continue; }
+  }
+  return txs;
+}
+
+function filterTransactions(txs, { mes, tipoVenda, loja }) {
+  return txs.filter(t => {
+    if (mes && mes !== 'Todos' && t.mes.toLowerCase() !== mes.toLowerCase()) return false;
+    if (tipoVenda && tipoVenda !== 'Todos' && t.tipoVenda !== tipoVenda) return false;
+    if (loja && loja !== 'Todas') {
+      const lf = loja.toLowerCase(), ld = t.loja.toLowerCase();
+      if (lf === 'não identificada' && ld !== '' && ld !== 'não identificada') return false;
+      if (lf !== 'não identificada' && ld !== lf) return false;
+    }
+    return true;
+  });
+}
+
+function calculateKPIs(txs) {
+  const total  = txs.length;
+  const fat    = txs.reduce((s, t) => s + t.valor, 0);
+  return { totalTransacoes: total, faturamentoTotal: fat, ticketMedio: total > 0 ? fat/total : 0 };
+}
+
+function getHourlyData(txs) {
+  const map = new Map();
+  for (let h = 0; h < 24; h++) map.set(h, { faturamento: 0, transacoes: 0 });
+  txs.forEach(t => { const c = map.get(t.horaNum); c.faturamento += t.valor; c.transacoes++; });
+  return Array.from(map.entries())
+    .map(([hora, d]) => ({ hora, ...d, ticketMedio: d.transacoes > 0 ? d.faturamento/d.transacoes : 0 }))
+    .filter(h => h.transacoes > 0);
+}
+
+function getWeekdayData(txs) {
+  const map = new Map();
+  for (let d = 0; d < 7; d++) map.set(d, { faturamento: 0, transacoes: 0 });
+  txs.forEach(t => { const c = map.get(t.diaSemana); c.faturamento += t.valor; c.transacoes++; });
+  return Array.from(map.entries()).map(([dia, d]) => ({
+    dia: diasSemana[dia], faturamento: d.faturamento, transacoes: d.transacoes,
+    ticketMedio: d.transacoes > 0 ? d.faturamento/d.transacoes : 0,
+  }));
+}
+
+function getMonthlyData(txs) {
+  const map = new Map();
+  mesesOrdem.forEach(m => map.set(m, { faturamento: 0, transacoes: 0 }));
+  txs.forEach(t => {
+    const m = t.mes.toLowerCase();
+    if (map.has(m)) { const c = map.get(m); c.faturamento += t.valor; c.transacoes++; }
+  });
+  return mesesOrdem.map(m => {
+    const d = map.get(m);
+    return { mes: m.charAt(0).toUpperCase()+m.slice(1), ...d, ticketMedio: d.transacoes > 0 ? d.faturamento/d.transacoes : 0 };
+  });
+}
+
+function getPaymentMethodData(txs) {
+  const map = new Map();
+  txs.forEach(t => {
+    if (!map.has(t.tipoVenda)) map.set(t.tipoVenda, { faturamento: 0, transacoes: 0 });
+    const c = map.get(t.tipoVenda); c.faturamento += t.valor; c.transacoes++;
+  });
+  const totalFat = txs.reduce((s, t) => s + t.valor, 0);
+  return Array.from(map.entries())
+    .map(([tipo, d]) => ({
+      tipo, ...d,
+      ticketMedio: d.transacoes > 0 ? d.faturamento/d.transacoes : 0,
+      percentual: totalFat > 0 ? (d.faturamento/totalFat)*100 : 0,
+    }))
+    .sort((a, b) => b.faturamento - a.faturamento);
+}
+
+function getPeriodData(txs) {
+  const periodos = ['Manhã', 'Tarde', 'Noite'];
+  const map = new Map(); periodos.forEach(p => map.set(p, { faturamento: 0, transacoes: 0 }));
+  txs.forEach(t => { const c = map.get(t.periodo); c.faturamento += t.valor; c.transacoes++; });
+  return periodos.map(periodo => {
+    const d = map.get(periodo);
+    return { periodo, ...d, ticketMedio: d.transacoes > 0 ? d.faturamento/d.transacoes : 0 };
+  });
+}
+
+function getTopPrices(txs, limit = 10) {
+  const map = new Map();
+  txs.forEach(t => { const r = Math.round(t.valor*100)/100; map.set(r, (map.get(r)||0)+1); });
+  return Array.from(map.entries()).map(([valor, count]) => ({ valor, count }))
+    .sort((a, b) => b.count - a.count).slice(0, limit);
+}
+
+function getPriceRangeDistribution(txs) {
+  const ranges = [
+    { min: 0,   max: 10,       label: 'R$ 0-10' },
+    { min: 10,  max: 20,       label: 'R$ 10-20' },
+    { min: 20,  max: 30,       label: 'R$ 20-30' },
+    { min: 30,  max: 50,       label: 'R$ 30-50' },
+    { min: 50,  max: 100,      label: 'R$ 50-100' },
+    { min: 100, max: Infinity, label: 'R$ 100+' },
+  ];
+  const counts = ranges.map(() => 0);
+  const total = txs.length;
+  txs.forEach(t => {
+    for (let i = 0; i < ranges.length; i++) {
+      if (t.valor >= ranges[i].min && t.valor < ranges[i].max) { counts[i]++; break; }
+    }
+  });
+  return ranges.map((r, i) => ({ faixa: r.label, count: counts[i], percentual: total > 0 ? (counts[i]/total)*100 : 0 }));
+}
+
+function getStoreData(txs) {
+  const map = new Map();
+  txs.forEach(t => {
+    const raw = (t.loja || '').toLowerCase().trim();
+    if (!validStores.some(v => raw.includes(v))) return;
+    const loja = raw.includes('pastelaria') ? 'Pastelaria' : 'Açaiteria';
+    if (!map.has(loja)) map.set(loja, { faturamento: 0, transacoes: 0 });
+    const c = map.get(loja); c.faturamento += t.valor; c.transacoes++;
+  });
+  const totalFat = Array.from(map.values()).reduce((s, d) => s + d.faturamento, 0);
+  return Array.from(map.entries()).map(([loja, d]) => ({
+    loja, ...d,
+    ticketMedio: d.transacoes > 0 ? d.faturamento/d.transacoes : 0,
+    percentual: totalFat > 0 ? (d.faturamento/totalFat)*100 : 0,
+  })).sort((a, b) => b.faturamento - a.faturamento);
+}
+
+function getBestHour(txs, metric) {
+  const d = getHourlyData(txs);
+  if (!d.length) return 0;
+  return d.reduce((p, c) => c[metric] > p[metric] ? c : p).hora;
+}
+
+function getBestDay(txs, metric) {
+  const d = getWeekdayData(txs).filter(x => x[metric] > 0);
+  if (!d.length) return 'N/A';
+  return d.reduce((p, c) => c[metric] > p[metric] ? c : p).dia;
+}
+
+function generateInsights(txs) {
+  const out = [];
+  if (!txs.length) { out.push('📊 Nenhuma transação encontrada para os filtros selecionados'); return out; }
+  const kpis = calculateKPIs(txs);
+  const hd   = getHourlyData(txs);
+  const wd   = getWeekdayData(txs);
+  const pd   = getPaymentMethodData(txs);
+  const prd  = getPeriodData(txs);
+  if (hd.length) {
+    const best = hd.reduce((p, c) => c.faturamento > p.faturamento ? c : p);
+    out.push(`🕐 Horário de ouro: ${best.hora}h com R$ ${best.faturamento.toFixed(2)} em vendas`);
+  }
+  const fw = wd.filter(d => d.faturamento > 0);
+  if (fw.length) {
+    const best = fw.reduce((p, c) => c.faturamento > p.faturamento ? c : p);
+    out.push(`📅 Melhor dia: ${best.dia} com R$ ${best.faturamento.toFixed(2)} de faturamento`);
+  }
+  if (pd.length) out.push(`💳 ${pd[0].tipo} representa ${pd[0].percentual.toFixed(1)}% do faturamento`);
+  const fp = prd.filter(p => p.faturamento > 0);
+  if (fp.length) {
+    const best = fp.reduce((p, c) => c.faturamento > p.faturamento ? c : p);
+    out.push(`☀️ Período mais forte: ${best.periodo} (R$ ${best.faturamento.toFixed(2)})`);
+  }
+  if (kpis.ticketMedio > 20) out.push(`✨ Ticket médio saudável de R$ ${kpis.ticketMedio.toFixed(2)} indica bom valor por transação`);
+  return out;
+}
+
+function getUniqueValues(txs, field) {
+  const vals = new Set();
+  txs.forEach(t => { const v = t[field]; if (v && v.trim() !== '') vals.add(field === 'mes' ? v.toLowerCase() : v); });
+  if (field === 'mes') return mesesOrdem.filter(m => vals.has(m)).map(m => m.charAt(0).toUpperCase()+m.slice(1));
+  return Array.from(vals).sort();
+}
+
+/* ===================================
+   FORMATTERS
+   =================================== */
+const fmtCur = v => `R$ ${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const fmtCurShort = v => `R$ ${v.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+
+/* ===================================
+   CSS VAR HELPER
+   =================================== */
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+function hsl(name) { return `hsl(${cssVar(name)})`; }
+
+/* Chart.js dark defaults */
+Chart.defaults.color         = '#94a3b8';
+Chart.defaults.borderColor   = '#1e2d47';
+Chart.defaults.font.family   = 'Inter, system-ui, sans-serif';
+
+/* ===================================
+   CHART INSTANCES REGISTRY
+   =================================== */
+const charts = {};
+
+function destroyChart(id) {
+  if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+}
+
+function chartOptions(extra = {}) {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#0f172a',
+        borderColor: '#1e2d47',
+        borderWidth: 1,
+        titleColor: '#f1f5f9',
+        bodyColor: '#94a3b8',
+        cornerRadius: 8,
+        padding: 10,
+      },
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 12 } }, border: { display: false } },
+      y: { grid: { color: '#1e2d47', drawBorder: false }, ticks: { color: '#94a3b8', font: { size: 12 } }, border: { display: false } },
+    },
+    ...extra,
+  };
+}
+
+/* ===================================
+   CHART BUILDERS
+   =================================== */
+
+/* 1. Revenue Area Chart */
+function buildRevenueChart(data) {
+  destroyChart('revenue');
+  const ctx = document.getElementById('chart-revenue').getContext('2d');
+  const primary = '#3b82f6';
+  const grad = ctx.createLinearGradient(0, 0, 0, 300);
+  grad.addColorStop(0.05, 'rgba(59,130,246,.3)');
+  grad.addColorStop(0.95, 'rgba(59,130,246,0)');
+  charts['revenue'] = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: data.map(d => `${d.hora}h`),
+      datasets: [{ data: data.map(d => d.faturamento), borderColor: primary, borderWidth: 2, fill: true, backgroundColor: grad, tension: .4, pointRadius: 0, pointHoverRadius: 5, pointHoverBackgroundColor: primary }],
+    },
+    options: {
+      ...chartOptions(),
+      plugins: {
+        ...chartOptions().plugins,
+        tooltip: { ...chartOptions().plugins.tooltip, callbacks: { label: ctx => fmtCurShort(ctx.parsed.y), title: ctx => `${ctx[0].label}` } },
+      },
+      scales: {
+        x: chartOptions().scales.x,
+        y: { ...chartOptions().scales.y, ticks: { ...chartOptions().scales.y.ticks, callback: v => fmtCurShort(v) } },
+      },
+    },
+  });
+}
+
+/* 2. Weekday Bar Chart */
+function buildWeekdayChart(canvasId, data, metric = 'faturamento') {
+  destroyChart(canvasId);
+  const ctx = document.getElementById(canvasId).getContext('2d');
+  const maxVal = Math.max(...data.map(d => d[metric]));
+  charts[canvasId] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: data.map(d => d.dia.slice(0, 3)),
+      datasets: [{
+        data: data.map(d => d[metric]),
+        backgroundColor: data.map(d => d[metric] === maxVal ? '#3b82f6' : 'rgba(59,130,246,.45)'),
+        borderRadius: { topLeft: 6, topRight: 6 },
+        borderSkipped: false,
+      }],
+    },
+    options: {
+      ...chartOptions(),
+      plugins: {
+        ...chartOptions().plugins,
+        tooltip: { ...chartOptions().plugins.tooltip, callbacks: { label: ctx => metric === 'faturamento' ? fmtCurShort(ctx.parsed.y) : ctx.parsed.y.toString(), title: ctx => ctx[0].label } },
+      },
+      scales: {
+        x: chartOptions().scales.x,
+        y: { ...chartOptions().scales.y, ticks: { ...chartOptions().scales.y.ticks, callback: v => metric === 'faturamento' ? fmtCurShort(v) : v } },
+      },
+    },
+  });
+}
+
+/* 3. Monthly Chart */
+function buildMonthlyChart(data) {
+  destroyChart('monthly');
+  const ctx = document.getElementById('chart-monthly').getContext('2d');
+  const grad = ctx.createLinearGradient(0, 0, 0, 300);
+  grad.addColorStop(0, 'rgba(34,197,94,1)');
+  grad.addColorStop(1, 'rgba(34,197,94,.6)');
+  charts['monthly'] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: data.map(d => d.mes),
+      datasets: [{ data: data.map(d => d.faturamento), backgroundColor: grad, borderRadius: { topLeft: 6, topRight: 6 }, borderSkipped: false }],
+    },
+    options: {
+      ...chartOptions(),
+      plugins: { ...chartOptions().plugins, tooltip: { ...chartOptions().plugins.tooltip, callbacks: { label: ctx => fmtCurShort(ctx.parsed.y) } } },
+      scales: {
+        x: chartOptions().scales.x,
+        y: { ...chartOptions().scales.y, ticks: { ...chartOptions().scales.y.ticks, callback: v => fmtCurShort(v) } },
+      },
+    },
+  });
+}
+
+/* 4. Payment Donut */
+const CHART_COLORS = ['#3b82f6','#22c55e','#f59e0b','#a855f7','#ef4444','#06b6d4'];
+
+function buildDonut(canvasId, data) {
+  destroyChart(canvasId);
+  const ctx = document.getElementById(canvasId).getContext('2d');
+  charts[canvasId] = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: data.map(d => d.tipo),
+      datasets: [{
+        data: data.map(d => d.faturamento),
+        backgroundColor: data.map((_, i) => CHART_COLORS[i % CHART_COLORS.length]),
+        borderWidth: 0, hoverOffset: 8,
+      }],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '60%',
+      plugins: {
+        legend: { display: true, position: 'bottom', labels: { color: '#94a3b8', font: { size: 12 }, padding: 12, boxWidth: 12, boxHeight: 12 } },
+        tooltip: { ...chartOptions().plugins.tooltip, callbacks: { label: ctx => ` ${ctx.label}: ${fmtCur(ctx.parsed)}` } },
+      },
+    },
+  });
+}
+
+/* 5. Period horizontal bar */
+function buildPeriodChart(data) {
+  destroyChart('period');
+  const ctx = document.getElementById('chart-period').getContext('2d');
+  const colorMap = { 'Manhã': '#f59e0b', 'Tarde': '#3b82f6', 'Noite': '#a855f7' };
+  charts['period'] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: data.map(d => d.periodo),
+      datasets: [{ data: data.map(d => d.faturamento), backgroundColor: data.map(d => colorMap[d.periodo] || '#3b82f6'), borderRadius: { topRight: 6, bottomRight: 6 }, borderSkipped: 'left' }],
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { ...chartOptions().plugins, tooltip: { ...chartOptions().plugins.tooltip, callbacks: { label: ctx => fmtCurShort(ctx.parsed.x) } } },
+      scales: {
+        x: { ...chartOptions().scales.x, ticks: { callback: v => fmtCurShort(v), color: '#94a3b8', font: { size: 12 } }, grid: { color: '#1e2d47' }, border: { display: false } },
+        y: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 12 } }, border: { display: false } },
+      },
+    },
+  });
+}
+
+/* 6. Price Distribution */
+function buildPriceDist(data) {
+  destroyChart('pricedist');
+  const ctx = document.getElementById('chart-pricedist').getContext('2d');
+  const grad = ctx.createLinearGradient(0, 0, 300, 0);
+  grad.addColorStop(0, 'rgba(6,182,212,.8)');
+  grad.addColorStop(1, 'rgba(59,130,246,.8)');
+  charts['pricedist'] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: data.map(d => d.faixa),
+      datasets: [{ data: data.map(d => d.count), backgroundColor: grad, borderRadius: { topLeft: 6, topRight: 6 }, borderSkipped: false }],
+    },
+    options: {
+      ...chartOptions(),
+      plugins: { ...chartOptions().plugins, tooltip: { ...chartOptions().plugins.tooltip, callbacks: { label: ctx => `${ctx.parsed.y} transações (${data[ctx.dataIndex].percentual.toFixed(1)}%)` } } },
+    },
+  });
+}
+
+/* 7. Store Comparison */
+function buildStoreChart(data) {
+  destroyChart('store');
+  const ctx = document.getElementById('chart-store').getContext('2d');
+  charts['store'] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: data.map(d => d.loja),
+      datasets: [
+        { label: 'Faturamento', data: data.map(d => d.faturamento), backgroundColor: '#3b82f6', borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: false, yAxisID: 'y' },
+        { label: 'Transações',  data: data.map(d => d.transacoes),  backgroundColor: '#22c55e', borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: false, yAxisID: 'y2' },
+      ],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: true, position: 'bottom', labels: { color: '#94a3b8', font: { size: 12 }, boxWidth: 12 } },
+        tooltip: {
+          ...chartOptions().plugins.tooltip,
+          callbacks: {
+            label: ctx => ctx.dataset.label === 'Faturamento' ? `Faturamento: ${fmtCurShort(ctx.parsed.y)}` : `Transações: ${ctx.parsed.y}`,
+          },
+        },
+      },
+      scales: {
+        x:  { grid: { display: false }, ticks: { color: '#94a3b8' }, border: { display: false } },
+        y:  { grid: { color: '#1e2d47' }, ticks: { color: '#94a3b8', callback: v => fmtCurShort(v) }, border: { display: false }, position: 'left' },
+        y2: { grid: { display: false }, ticks: { color: '#94a3b8' }, border: { display: false }, position: 'right' },
+      },
+    },
+  });
+}
+
+/* ===================================
+   HEATMAP
+   =================================== */
+function buildHeatmap(txs) {
+  const container = document.getElementById('heatmap-container');
+  const matrix = Array.from({ length: 7 }, () => Array(24).fill(0));
+  txs.forEach(t => { matrix[t.diaSemana][t.horaNum] += t.valor; });
+  const maxVal = Math.max(...matrix.flat());
+  const activeHours = Array.from({ length: 24 }, (_, i) => i).filter(h => matrix.some(d => d[h] > 0));
+  const dias = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+  const getOpacity = v => v === 0 ? 0.05 : 0.2 + (v / maxVal) * 0.8;
+
+  let html = `<div class="heatmap-header"><div class="heatmap-corner"></div>`;
+  activeHours.forEach(h => { html += `<div class="heatmap-hour">${h}h</div>`; });
+  html += `</div>`;
+
+  dias.forEach((dia, di) => {
+    html += `<div class="heatmap-row"><div class="heatmap-day">${dia}</div>`;
+    activeHours.forEach(h => {
+      const val  = matrix[di][h];
+      const op   = getOpacity(val);
+      const title = val > 0 ? `${dia} ${h}h: ${fmtCur(val)}` : '';
+      html += `<div class="heatmap-cell" style="background:rgba(59,130,246,${op})" title="${title}"></div>`;
+    });
+    html += `</div>`;
+  });
+
+  html += `<div class="heatmap-legend">
+    <span class="heatmap-legend-label">Menos</span>
+    <div class="heatmap-legend-bar">
+      ${[.1,.3,.5,.7,.9].map(op => `<div class="heatmap-legend-swatch" style="background:rgba(59,130,246,${op})"></div>`).join('')}
+    </div>
+    <span class="heatmap-legend-label">Mais</span>
+  </div>`;
+
+  container.innerHTML = html;
+}
+
+/* ===================================
+   TOP PRICES TABLE
+   =================================== */
+function buildTopPricesTable(data) {
+  const wrap = document.getElementById('top-prices-table');
+  if (!data.length) { wrap.innerHTML = '<p style="color:var(--muted-fg);text-align:center;padding:2rem">Sem dados</p>'; return; }
+  const maxCount = Math.max(...data.map(d => d.count));
+  let html = `<table>
+    <thead><tr>
+      <th>#</th><th>Valor</th><th>Ocorrências</th><th style="width:100px">Frequência</th>
+    </tr></thead>
+    <tbody>`;
+  data.forEach((item, i) => {
+    const pct = (item.count / maxCount) * 100;
+    html += `<tr>
+      <td style="color:var(--muted-fg);font-weight:500">${i+1}</td>
+      <td class="font-mono" style="font-weight:500">R$ ${item.valor.toFixed(2)}</td>
+      <td>${item.count}x</td>
+      <td><div class="progress-bar-wrap"><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div></td>
+    </tr>`;
+  });
+  html += `</tbody></table>`;
+  wrap.innerHTML = html;
+}
+
+/* ===================================
+   PAYMENT METRICS LIST
+   =================================== */
+function buildPaymentMetrics(data) {
+  const list = document.getElementById('payment-metrics-list');
+  list.innerHTML = data.map((p, i) => `
+    <div class="payment-metric" style="animation-delay:${600 + i*100}ms">
+      <div>
+        <div class="payment-metric-name">${p.tipo}</div>
+        <div class="payment-metric-count">${p.transacoes} transações</div>
+      </div>
+      <div>
+        <div class="payment-metric-value">${fmtCur(p.faturamento)}</div>
+        <div class="payment-metric-ticket">Ticket: ${fmtCur(p.ticketMedio)}</div>
+      </div>
+    </div>`).join('');
+}
+
+/* ===================================
+   LOJAS TAB
+   =================================== */
+function buildLojasTab(storeData) {
+  const container = document.getElementById('lojas-content');
+
+  if (storeData.length <= 1) {
+    container.innerHTML = `
+      <div class="no-data">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+        <p>Dados de múltiplas lojas não disponíveis para os filtros selecionados.</p>
+        <p style="font-size:.875rem;margin-top:.5rem">Tente remover filtros para ver o comparativo entre lojas.</p>
+      </div>`;
+    return;
+  }
+
+  let html = `
+    <div class="chart-card" style="animation-delay:400ms">
+      <div class="chart-card-header">
+        <div class="chart-card-title">Comparativo de Lojas</div>
+        <div class="chart-card-subtitle">Faturamento e transações por unidade</div>
+      </div>
+      <div class="chart-wrapper"><canvas id="chart-store"></canvas></div>
+    </div>
+    <div class="grid-3">`;
+
+  storeData.forEach((store, i) => {
+    html += `
+      <div class="store-card" style="animation-delay:${500+i*100}ms">
+        <div class="store-card-header">
+          <span class="store-card-name">${store.loja}</span>
+          <span class="store-pct">${store.percentual.toFixed(1)}%</span>
+        </div>
+        <div class="space-y-2">
+          <div class="store-row"><span class="store-row-label">Faturamento</span><span class="store-row-value">${fmtCur(store.faturamento)}</span></div>
+          <div class="store-row"><span class="store-row-label">Transações</span><span class="store-row-value">${store.transacoes}</span></div>
+          <div class="store-row"><span class="store-row-label">Ticket Médio</span><span class="store-row-value">${fmtCur(store.ticketMedio)}</span></div>
+        </div>
+      </div>`;
+  });
+
+  html += `</div>`;
+  container.innerHTML = html;
+
+  requestAnimationFrame(() => buildStoreChart(storeData));
+}
+
+/* ===================================
+   INSIGHTS PANEL
+   =================================== */
+function renderInsights(insights) {
+  const grid = document.getElementById('insights-grid');
+  grid.innerHTML = insights.map((ins, i) =>
+    `<div class="insight-item" style="animation-delay:${i*100}ms">${ins}</div>`
+  ).join('');
+}
+
+/* ===================================
+   FILTER SELECT POPULATION
+   =================================== */
+function populateSelect(id, values) {
+  const sel = document.getElementById(id);
+  const currentVal = sel.value;
+  const defaultOpt = sel.options[0];
+  sel.innerHTML = '';
+  sel.appendChild(defaultOpt);
+  values.forEach(v => {
+    const opt = document.createElement('option');
+    opt.value = v; opt.textContent = v;
+    sel.appendChild(opt);
+  });
+  if (values.includes(currentVal)) sel.value = currentVal;
+}
+
+/* ===================================
+   STATE & RENDER
+   =================================== */
+let ALL_TRANSACTIONS = [];
+let selectedMes  = 'Todos';
+let selectedTipo = 'Todos';
+let selectedLoja = 'Todas';
+
+function render() {
+  const txs = filterTransactions(ALL_TRANSACTIONS, {
+    mes: selectedMes, tipoVenda: selectedTipo, loja: selectedLoja,
+  });
+
+  // Header count
+  document.getElementById('header-tx-count').textContent = `${txs.length.toLocaleString('pt-BR')} transações`;
+
+  // KPIs
+  const kpis = calculateKPIs(txs);
+  document.getElementById('kpi-fat').textContent    = fmtCur(kpis.faturamentoTotal);
+  document.getElementById('kpi-tx').textContent     = kpis.totalTransacoes.toLocaleString('pt-BR');
+  document.getElementById('kpi-ticket').textContent = fmtCur(kpis.ticketMedio);
+
+  const bestHourRev = getBestHour(txs, 'faturamento');
+  const bestHourTx  = getBestHour(txs, 'transacoes');
+  const bestDayRev  = getBestDay(txs, 'faturamento');
+  document.getElementById('kpi-hora').textContent     = `${bestHourRev}h`;
+  document.getElementById('kpi-hora-sub').textContent = `Mais vendas: ${bestHourTx}h | Dia forte: ${bestDayRev}`;
+
+  // Insights
+  renderInsights(generateInsights(txs));
+
+  // Data sets
+  const hourly   = getHourlyData(txs);
+  const weekday  = getWeekdayData(txs);
+  const monthly  = getMonthlyData(txs);
+  const payment  = getPaymentMethodData(txs);
+  const period   = getPeriodData(txs);
+  const prices   = getPriceRangeDistribution(txs);
+  const top10    = getTopPrices(txs);
+  const stores   = getStoreData(txs);
+
+  // Build charts
+  buildRevenueChart(hourly);
+  buildWeekdayChart('chart-weekday-fat', weekday, 'faturamento');
+  buildMonthlyChart(monthly);
+  buildDonut('chart-donut-geral', payment);
+  buildPeriodChart(period);
+
+  // Temporal tab
+  buildHeatmap(txs);
+  buildWeekdayChart('chart-weekday-tx', weekday, 'transacoes');
+  buildPriceDist(prices);
+  buildTopPricesTable(top10);
+
+  // Payments tab
+  buildDonut('chart-donut-pag', payment);
+  buildPaymentMetrics(payment);
+
+  // Lojas tab
+  buildLojasTab(stores);
+
+  // Footer
+  document.getElementById('footer-text').textContent =
+    `Dashboard de Vendas • Dados de Agosto a Outubro 2025 • ${ALL_TRANSACTIONS.length.toLocaleString('pt-BR')} transações analisadas`;
+}
+
+/* ===================================
+   TABS
+   =================================== */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(`panel-${btn.dataset.tab}`).classList.add('active');
+  });
+});
+
+/* ===================================
+   FILTER LISTENERS
+   =================================== */
+document.getElementById('filter-mes').addEventListener('change', e => {
+  selectedMes = e.target.value; render();
+});
+document.getElementById('filter-tipo').addEventListener('change', e => {
+  selectedTipo = e.target.value; render();
+});
+document.getElementById('filter-loja').addEventListener('change', e => {
+  selectedLoja = e.target.value; render();
+});
+
+/* ===================================
+   BOOTSTRAP — LOAD CSV
+   =================================== */
+(async () => {
+  try {
+    const res  = await fetch('./data/transacoes.csv');
+    if (!res.ok) throw new Error(res.statusText);
+    const text = await res.text();
+    ALL_TRANSACTIONS = parseCSV(text);
+
+    // Populate filters
+    const meses    = getUniqueValues(ALL_TRANSACTIONS, 'mes');
+    const tipos    = getUniqueValues(ALL_TRANSACTIONS, 'tipoVenda');
+    const storesRaw = getStoreData(ALL_TRANSACTIONS).map(s => s.loja);
+
+    populateSelect('filter-mes',  meses);
+    populateSelect('filter-tipo', tipos);
+    populateSelect('filter-loja', storesRaw);
+
+    // Show app
+    document.getElementById('loading-view').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+
+    render();
+  } catch(err) {
+    console.error(err);
+    document.getElementById('loading-view').style.display = 'none';
+    document.getElementById('error-view').style.display = 'flex';
+  }
+})();
+</script>
+</body>
+</html>
